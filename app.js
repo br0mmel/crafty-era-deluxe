@@ -21,28 +21,25 @@ const $ = (s, r=document) => r.querySelector(s);
 const app = $('#app');
 
 /* ---------- Illustrationen ---------- */
-function bunny(cls='', happy=false){
+const INK='#1c1a22', BUT='#ffe58a', PINK='#ffc2d6';
+function rpoly(pts,r){let d='';const n=pts.length;for(let i=0;i<n;i++){const p=pts[(i+n-1)%n],c=pts[i],q=pts[(i+1)%n];
+  const f=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  const l1=Math.hypot(p[0]-c[0],p[1]-c[1]),l2=Math.hypot(q[0]-c[0],q[1]-c[1]);
+  const a=f(c,p,Math.min(.45,r/l1)),b=f(c,q,Math.min(.45,r/l2));
+  d+=(i?'L':'M')+a[0].toFixed(1)+' '+a[1].toFixed(1)+'Q'+c[0].toFixed(1)+' '+c[1].toFixed(1)+' '+b[0].toFixed(1)+' '+b[1].toFixed(1);}return d+'Z';}
+const STAR_PATH = (()=>{const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?31:54;p.push([60+rad*Math.cos(a),64+rad*Math.sin(a)]);}return rpoly(p,9);})();
+function mascot(cls='', happy=false){
+  const cx=60, cy=67;
   const eyes = happy
-    ? `<path d="M73 116q7-9 14 0M113 116q7-9 14 0" fill="none" stroke="#4b3b63" stroke-width="4.5" stroke-linecap="round"/>`
-    : `<circle cx="80" cy="115" r="5.5" fill="#4b3b63"/><circle cx="120" cy="115" r="5.5" fill="#4b3b63"/>`;
-  return `<svg class="bunny ${cls}" viewBox="0 0 200 240" aria-hidden="true">
-  <g stroke="#4b3b63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M72 92C52 52 54 10 74 10c18 0 22 44 16 82z" fill="#fffaf2"/>
-    <path d="M73 78C64 52 64 26 74 26c8 0 11 26 8 52z" fill="#ffd3e6" stroke-width="0"/>
-    <g transform="rotate(14 128 92)"><path d="M112 92C106 54 112 12 130 12c18 0 18 42-2 80z" fill="#fffaf2"/>
-    <path d="M122 78c-3-26 0-50 8-50 8 0 9 24-1 50z" fill="#ffd3e6" stroke-width="0"/></g>
-    <path d="M64 150C50 196 58 226 100 227c42 0 50-31 36-77z" fill="#c9b3f2"/>
-    <path d="M84 176l5 6 5-6M104 176l5 6 5-6M74 196l5 6 5-6M94 196l5 6 5-6M114 196l5 6 5-6M84 214l5 6 5-6M104 214l5 6 5-6" fill="none" stroke-width="3.2" opacity=".55"/>
-    <ellipse cx="100" cy="118" rx="53" ry="46" fill="#fffaf2"/>
-    <path d="M64 192L148 158M136 196L56 164" fill="none" stroke-width="5"/>
-    <circle cx="150" cy="157" r="5" fill="#ffe6a8"/><circle cx="54" cy="163" r="5" fill="#ffe6a8"/>
-    <circle cx="150" cy="212" r="17" fill="#ffe6a8"/>
-    <path d="M139 205c10 8 19 8 24 1M137 215c9 6 20 6 26-2M146 197c6 5 11 9 12 17" fill="none" stroke-width="2.8"/>
-  </g>
+    ? `<path d="M${cx-17} ${cy}q5-7 10 0M${cx+7} ${cy}q5-7 10 0" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`
+    : `<circle cx="${cx-12}" cy="${cy}" r="3" fill="${INK}"/><circle cx="${cx+12}" cy="${cy}" r="3" fill="${INK}"/><circle cx="${cx-11}" cy="${cy-1.2}" r=".9" fill="#fff"/><circle cx="${cx+13}" cy="${cy-1.2}" r=".9" fill="#fff"/>`;
+  const sparkle = happy ? `<g stroke="${INK}" stroke-width="1.6" stroke-linecap="round"><path d="M104 18v10M99 23h10"/><path d="M14 30v7M10.5 33.5h7"/></g>` : '';
+  return `<svg class="mascot ${cls}" viewBox="0 0 120 116" aria-hidden="true">
+  <path d="${STAR_PATH}" fill="${BUT}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M47 52q2-5 7-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
   ${eyes}
-  <ellipse cx="67" cy="132" rx="9" ry="6" fill="#ffd3e6"/><ellipse cx="133" cy="132" rx="9" ry="6" fill="#ffd3e6"/>
-  <path d="M93 131q3.5 6 7 0q3.5 6 7 0" fill="none" stroke="#4b3b63" stroke-width="3.6" stroke-linecap="round"/>
-  </svg>`;
+  <ellipse cx="${cx-21}" cy="${cy+8}" rx="5.5" ry="3.4" fill="${PINK}"/><ellipse cx="${cx+21}" cy="${cy+8}" rx="5.5" ry="3.4" fill="${PINK}"/>
+  <path d="M${cx-4} ${cy+7}q4 5 8 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>${sparkle}</svg>`;
 }
 const ICON = {
   back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -107,8 +104,8 @@ function viewHome(){
   app.innerHTML = `<div class="screen">
     <div class="top"><h1>Crafty Era Deluxe</h1>
       <button class="icon-btn" data-act="settings" aria-label="Einstellungen">${ICON.gear}</button></div>
-    ${list || `<div class="empty">${bunny()}<h2>Noch nichts auf den Nadeln</h2><p>Leg dein erstes Projekt an.</p></div>`}
-    <button class="btn fab" data-act="new-project">${ICON.plus.replace('<svg','<svg width="22" height="22" style="stroke:#4b3b63;stroke-width:3;fill:none;stroke-linecap:round"')} Neues Projekt</button>
+    ${list || `<div class="empty">${mascot()}<h2>Noch nichts auf den Nadeln</h2><p>Leg dein erstes Projekt an.</p></div>`}
+    <button class="btn fab" data-act="new-project">${ICON.plus.replace('<svg','<svg width="22" height="22" style="stroke:#1c1a22;stroke-width:2.2;fill:none;stroke-linecap:round"')} Neues Projekt</button>
     <div style="height:70px"></div></div>`;
 }
 
@@ -129,8 +126,8 @@ function viewProject(p){
       ${p.needle?`<span class="chip">Nadel ${esc(p.needle)}</span>`:''}
       ${p.yarn?`<span class="chip">${esc(p.yarn)}</span>`:''}</div>
     ${p.notes?`<div class="card" style="white-space:pre-wrap">${esc(p.notes)}</div>`:''}
-    ${parts || `<div class="empty">${bunny('', true)}<p>Füge einen Teil hinzu, zum Beispiel Rücken, Vorderteil oder Ärmel.</p></div>`}
-    <button class="btn fab" data-act="new-part">${ICON.plus.replace('<svg','<svg width="22" height="22" style="stroke:#4b3b63;stroke-width:3;fill:none;stroke-linecap:round"')} Neuer Teil</button>
+    ${parts || `<div class="empty">${mascot('', true)}<p>Füge einen Teil hinzu, zum Beispiel Rücken, Vorderteil oder Ärmel.</p></div>`}
+    <button class="btn fab" data-act="new-part">${ICON.plus.replace('<svg','<svg width="22" height="22" style="stroke:#1c1a22;stroke-width:2.2;fill:none;stroke-linecap:round"')} Neuer Teil</button>
     <div style="height:70px"></div></div>`;
 }
 
@@ -156,30 +153,32 @@ function viewProjectEdit(p){
     e.preventDefault();
     const f = new FormData(e.target);
     const data = { name:f.get('name').trim()||'Projekt', needle:f.get('needle').trim(), yarn:f.get('yarn').trim(), notes:f.get('notes').trim(), status };
-    if (isNew) { const np = { id:uid(), ...data, parts:[] }; db.projects.unshift(np); save(); go('project',{pid:np.id}); }
+    if (isNew) { const np = { id:uid(), ...data, parts:[] }; db.projects.unshift(np); save(); go('part-edit',{pid:np.id,firstPart:true}); }
     else { Object.assign(p, data); save(); go('project',{pid:p.id}); }
   };
 }
 
 function viewPartEdit(p, part){
   const isNew = !part;
-  const x = part || { name:'', rows:0, incr:{ on:false, every:6, first:6, done:0, total:0 } };
+  const x = part || { name: route.firstPart ? 'Hauptteil' : '', rows:0, incr:{ on:false, every:6, first:0, done:0, total:0 } };
   const i = x.incr;
   app.innerHTML = `<div class="screen">
     <div class="top"><button class="icon-btn" data-act="cancel" aria-label="Zurück">${ICON.back}</button>
-      <h2>${isNew?'Neuer Teil':'Teil bearbeiten'}</h2></div>
+      <h2>${isNew?(route.firstPart?'Womit startest du?':'Neuer Teil'):'Teil bearbeiten'}</h2></div>
     <form id="f" class="card">
-      <label>Name</label><input name="name" value="${esc(x.name)}" placeholder="z. B. Rücken, Ärmel links" required maxlength="40" autocomplete="off">
-      ${isNew?'':`<label>Aktuelle Reihe</label><input name="rows" type="number" inputmode="numeric" min="0" value="${x.rows}">`}
-      <h3 class="section-title" style="margin-top:22px">Zunahme-Erinnerung</h3>
+      <label>Name des Teils</label><input name="name" value="${esc(x.name)}" placeholder="z. B. Rücken, Ärmel links" required maxlength="40" autocomplete="off">
+      <label>${isNew?'Startreihe':'Aktuelle Reihe'}</label><input name="rows" type="number" inputmode="numeric" min="0" value="${x.rows}">
+      ${isNew?'<div class="help">Läuft das Projekt schon? Trag hier die Reihe ein, bei der du gerade bist, zum Beispiel 176. Ein neues Projekt startet bei 0.</div>':''}
+      <h3 class="section-title">Zunahme-Erinnerung</h3>
       <div class="seg" id="on"><button type="button" data-v="0" class="${i.on?'':'on'}">aus</button><button type="button" data-v="1" class="${i.on?'on':''}">an</button></div>
       <div id="incr" ${i.on?'':'hidden'}>
         <label>Alle wie viele Reihen zunehmen?</label><input name="every" type="number" inputmode="numeric" min="1" value="${i.every||6}">
-        <label>Erste Zunahme in Reihe</label><input name="first" type="number" inputmode="numeric" min="1" value="${i.first||i.every||6}">
+        <label>Nächste Zunahme in Reihe</label><input name="first" type="number" inputmode="numeric" min="1" value="${i.first||''}" placeholder="leer = Startreihe + Abstand">
+        <div class="help">Danach geht es im gleichen Abstand weiter.</div>
         <label>Wie oft insgesamt? (leer = unbegrenzt)</label><input name="total" type="number" inputmode="numeric" min="0" value="${i.total||''}" placeholder="unbegrenzt">
         ${isNew?'':`<label>Schon gemacht</label><input name="done" type="number" inputmode="numeric" min="0" value="${i.done||0}">`}
       </div>
-      <div class="stack" style="margin-top:18px"><button class="btn block" type="submit">Speichern</button>
+      <div class="stack" style="margin-top:20px"><button class="btn block" type="submit">Speichern</button>
       ${isNew?'':'<button class="btn danger block" type="button" data-act="del-part">Teil löschen</button>'}</div>
     </form></div>`;
   let on = i.on;
@@ -189,9 +188,11 @@ function viewPartEdit(p, part){
     const f = new FormData(e.target);
     const n = k => Math.max(0, parseInt(f.get(k),10) || 0);
     const every = Math.max(1, n('every') || 6);
-    const incr = { on, every, first: Math.max(1, n('first') || every), total: n('total'), done: isNew ? 0 : n('done') };
-    if (isNew) { const np = { id:uid(), name:f.get('name').trim()||'Teil', rows:0, incr }; p.parts.push(np); save(); go('counter',{pid:p.id,part:np.id}); }
-    else { x.name = f.get('name').trim()||'Teil'; x.rows = n('rows'); x.incr = incr; save(); go('counter',{pid:p.id,part:x.id}); }
+    const rows = n('rows');
+    const first = n('first') || (rows > 0 ? rows + every : every);
+    const incr = { on, every, first, total: n('total'), done: isNew ? 0 : n('done') };
+    if (isNew) { const np = { id:uid(), name:f.get('name').trim()||'Teil', rows, incr }; p.parts.push(np); save(); go('counter',{pid:p.id,part:np.id}); }
+    else { x.name = f.get('name').trim()||'Teil'; x.rows = rows; x.incr = incr; delete x.incr.ack; save(); go('counter',{pid:p.id,part:x.id}); }
   };
 }
 
@@ -206,7 +207,7 @@ function viewSettings(){
       <div class="stack"><button class="btn ghost block" data-act="export">Sicherung kopieren</button>
       <textarea id="imp" placeholder="Sicherung hier einfügen …" style="min-height:70px"></textarea>
       <button class="btn ghost block" data-act="import">Sicherung einspielen</button></div></div>
-    <div class="empty">${bunny('',true)}<p class="small">Gestrickt mit Liebe und Code.</p></div></div>`;
+    <div class="empty">${mascot('',true)}<p class="small">Gestrickt mit Liebe und ein bisschen Code.</p></div></div>`;
 }
 
 /* ---------- Zähler ---------- */
@@ -236,12 +237,12 @@ function viewCounter(p, part){
       <button class="icon-btn" data-act="project" aria-label="Zurück">${ICON.back}</button>
       <div class="titles"><h2>${esc(part.name)}</h2><div class="meta">${esc(p.name)}</div></div>
       <button class="icon-btn" data-act="edit-part" aria-label="Teil bearbeiten">${ICON.gear}</button></div>
-    <div class="count-wrap"><div class="count" id="count">${part.rows}</div><div class="sub">Reihen</div></div>
+    <div class="count-wrap"><div class="mascot-top">${mascot()}</div><div class="count" id="count">${part.rows}</div><div class="sub">Reihen</div></div>
     <div id="incr">${counterBody(p, part)}</div>
     <div class="plus-area"><button class="plus" id="plus" aria-label="Eine Reihe weiter">${ICON.plus}</button></div>
     <div class="bottom">
-      <div><button class="icon-btn" data-act="minus" aria-label="Eine Reihe zurück">${ICON.minus}</button><div class="lbl">zurück</div></div>
-      <div><button class="icon-btn" data-act="fullscreen" aria-label="Vollbild">${ICON.full}</button><div class="lbl">Vollbild</div></div>
+      <div><button class="icon-btn" data-act="minus" aria-label="Eine Reihe zurück">${ICON.minus}</button>zurück</div>
+      <div><button class="icon-btn" data-act="fullscreen" aria-label="Vollbild">${ICON.full}</button>Vollbild</div>
     </div></div>`;
   requestWake();
   const plus = $('#plus');
@@ -272,7 +273,7 @@ function showIncr(p, part){
   const i = part.incr;
   const num = i.done + 1;
   o.className = 'overlay';
-  o.innerHTML = `<div class="box">${bunny('', true)}<h2>Zeit zum Zunehmen</h2>
+  o.innerHTML = `<div class="box">${mascot('', true)}<h2>Zeit zum Zunehmen</h2>
     <p>Reihe ${part.rows}${i.total?` · Zunahme ${num} von ${i.total}`:` · Zunahme Nr. ${num}`}</p>
     <button class="btn" data-act="incr-done">Gemacht</button>
     <div style="margin-top:16px"><button class="link" data-act="incr-skip">später</button></div></div>`;
