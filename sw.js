@@ -1,4 +1,4 @@
-const CACHE = 'maschenhase-v1';
+const CACHE = 'crafty-era-deluxe-v1';
 const FILES = ['./','index.html','style.css','fonts.css','app.js','manifest.webmanifest',
   'fonts/CaveatBrush.woff2','fonts/PatrickHand.woff2','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });

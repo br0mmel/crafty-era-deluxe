@@ -1,4 +1,4 @@
-# Maschenhase
+# Crafty Era Deluxe
 
 Reihenzähler mit Zunahme-Erinnerung. Läuft als Web-App (PWA) lokal auf dem iPhone, Daten bleiben nur auf dem Gerät.
 

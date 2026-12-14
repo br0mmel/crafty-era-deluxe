@@ -1,4 +1,4 @@
-/* Maschenhase – Reihenzähler mit Zunahme-Erinnerung. Alles lokal auf dem Gerät. */
+/* Crafty Era Deluxe – Reihenzähler mit Zunahme-Erinnerung. Alles lokal auf dem Gerät. */
 (() => {
 'use strict';
 
@@ -105,7 +105,7 @@ function viewHome(){
     </button>`;
   }).join('');
   app.innerHTML = `<div class="screen">
-    <div class="top"><h1>Maschenhase</h1>
+    <div class="top"><h1>Crafty Era Deluxe</h1>
       <button class="icon-btn" data-act="settings" aria-label="Einstellungen">${ICON.gear}</button></div>
     ${list || `<div class="empty">${bunny()}<h2>Noch nichts auf den Nadeln</h2><p>Leg dein erstes Projekt an.</p></div>`}
     <button class="btn fab" data-act="new-project">${ICON.plus.replace('<svg','<svg width="22" height="22" style="stroke:#4b3b63;stroke-width:3;fill:none;stroke-linecap:round"')} Neues Projekt</button>

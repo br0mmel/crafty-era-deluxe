@@ -1,6 +1,6 @@
 {
-  "name": "Maschenhase",
-  "short_name": "Maschenhase",
+  "name": "Crafty Era Deluxe",
+  "short_name": "Crafty Era",
   "description": "Reihenzähler mit Zunahme-Erinnerung",
   "start_url": "./index.html",
   "scope": "./",
