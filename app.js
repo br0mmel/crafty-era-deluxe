@@ -54,19 +54,20 @@ const ICON = {
 const find = id => db.projects.find(p => p.id === id);
 const findPart = (p, id) => p && p.parts.find(x => x.id === id);
 
-// nächste Zunahme-Reihe (>= aktuelle Reihe)
+// Zielreihe der nächsten Zunahme (die Reihe, in der zugenommen wird).
+// Der Zähler zeigt fertige Reihen: Die Erinnerung kommt bei Zielreihe - 1.
 function nextIncr(part){
   const i = part.incr;
   if (!i || !i.on || !i.every) return null;
   if (i.total && i.done >= i.total) return null;
   const first = i.first || i.every;
-  const r = (i.ack === part.rows) ? part.rows + 1 : part.rows;
-  if (r <= first) return first;
-  return first + Math.ceil((r - first) / i.every) * i.every;
+  const base = (i.ack === part.rows) ? part.rows + 2 : part.rows + 1;
+  if (base <= first) return first;
+  return first + Math.ceil((base - first) / i.every) * i.every;
 }
 const isIncrRow = part => {
   const n = nextIncr(part);
-  return n !== null && n === part.rows && part.rows > 0;
+  return n !== null && n - 1 === part.rows;
 };
 const STATUS = { active:'in Arbeit', plan:'geplant', done:'fertig' };
 function projectRows(p){ return p.parts.reduce((s,x)=>s+x.rows,0); }
@@ -173,8 +174,8 @@ function viewPartEdit(p, part){
       <div class="seg" id="on"><button type="button" data-v="0" class="${i.on?'':'on'}">aus</button><button type="button" data-v="1" class="${i.on?'on':''}">an</button></div>
       <div id="incr" ${i.on?'':'hidden'}>
         <label>Alle wie viele Reihen zunehmen?</label><input name="every" type="number" inputmode="numeric" min="1" value="${i.every||6}">
-        <label>Nächste Zunahme in Reihe</label><input name="first" type="number" inputmode="numeric" min="1" value="${i.first||''}" placeholder="leer = Startreihe + Abstand">
-        <div class="help">Danach geht es im gleichen Abstand weiter.</div>
+        <label>Zunahme in Reihe</label><input name="first" type="number" inputmode="numeric" min="1" value="${i.first||''}" placeholder="leer = Startreihe + Abstand">
+        <div class="help">Die Reihe, in der du zunimmst. Die Erinnerung kommt eine Reihe vorher, sobald der Zähler auf die Reihe davor springt. Danach geht es im gleichen Abstand weiter.</div>
         <label>Wie oft insgesamt? (leer = unbegrenzt)</label><input name="total" type="number" inputmode="numeric" min="0" value="${i.total||''}" placeholder="unbegrenzt">
         ${isNew?'':`<label>Schon gemacht</label><input name="done" type="number" inputmode="numeric" min="0" value="${i.done||0}">`}
       </div>
@@ -222,10 +223,11 @@ function counterBody(p, part){
   if (!i.on) return `<div class="incr-box off"><div class="big">–</div><div class="txt">Erinnerung aus<small>Zum Einschalten antippen</small></div>${sw}</div>`;
   const n = nextIncr(part);
   if (n === null) return `<div class="incr-box"><div class="big">✓</div><div class="txt">Alle Zunahmen geschafft<small>${i.done} von ${i.total}</small></div>${sw}</div>`;
-  const left = n - part.rows;
+  const left = n - 1 - part.rows;   // fertige Reihen bis zur Zunahmereihe
   const total = i.total ? ` · ${i.done}/${i.total} gemacht` : (i.done ? ` · ${i.done} gemacht` : '');
-  return `<div class="incr-box ${left<=2?'soon':''}"><div class="big">${left===0?'!':left}</div>
-    <div class="txt">${left===0?'Jetzt zunehmen':left===1?'Reihe bis zur Zunahme':'Reihen bis zur Zunahme'}<small>Reihe ${n}${total}</small></div>${sw}</div>`;
+  const label = left===0 ? 'Nächste Reihe zunehmen' : left===1 ? 'Reihe, dann zunehmen' : 'Reihen, dann zunehmen';
+  return `<div class="incr-box ${left<=2?'soon':''} ${left===0?'now':''}"><div class="big">${left===0?'!':left}</div>
+    <div class="txt">${label}<small>Zunahme in Reihe ${n}${total}</small></div>${sw}</div>`;
 }
 function viewCounter(p, part){
   document.body.classList.add('in-counter');
@@ -270,13 +272,15 @@ function showIncr(p, part){
   const i = part.incr;
   const num = i.done + 1;
   o.className = 'overlay';
-  o.innerHTML = `<div class="box">${mascot('', true)}<h2>Zeit zum Zunehmen</h2>
-    <p>Reihe ${part.rows}${i.total?` · Zunahme ${num} von ${i.total}`:` · Zunahme Nr. ${num}`}</p>
+  o.innerHTML = `<div class="box">${mascot('', true)}<h2>Nächste Reihe zunehmen</h2>
+    <p>Reihe ${part.rows+1}${i.total?` · Zunahme ${num} von ${i.total}`:` · Zunahme Nr. ${num}`}</p>
     <button class="btn" data-act="incr-done">Gemacht</button>
     <div style="margin-top:16px"><button class="link" data-act="incr-skip">später</button></div></div>`;
   o.hidden = false;
   o.dataset.pid = p.id; o.dataset.part = part.id;
+  flash();
 }
+function flash(){ const f=$('#flash'); f.hidden=false; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); clearTimeout(flash.t); flash.t=setTimeout(()=>{f.hidden=true;f.classList.remove('go')},1400); }
 function closeOverlay(){ const o = $('#overlay'); o.hidden = true; o.innerHTML=''; }
 function dialog(html){ const o = $('#overlay'); o.className='overlay dialog'; o.innerHTML = `<div class="box">${html}</div>`; o.hidden = false; }
 function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(()=>el.hidden=true, 2200); }
