@@ -260,9 +260,15 @@ function refreshCounter(p, part, bump){
   if (bump) { c.classList.add('bump'); setTimeout(()=>c.classList.remove('bump'),120); }
   $('#incr').innerHTML = counterBody(p, part);
 }
+function onIncrGrid(part){
+  const i = part.incr; if (!i || !i.on || !i.every) return false;
+  const first = i.first || i.every;
+  return part.rows >= first && (part.rows - first) % i.every === 0;
+}
 function addRow(p, part, d){
+  if (d > 0 && isIncrRow(part)) part.incr.done++;                 // Reihe mit Zunahme fertig
+  if (d < 0 && part.rows > 0 && onIncrGrid(part) && part.incr.done > 0) part.incr.done--;
   part.rows = Math.max(0, part.rows + d);
-  if (part.incr.ack != null && part.rows > part.incr.ack) delete part.incr.ack;
   save();
   refreshCounter(p, part, d>0);
   if (d>0 && isIncrRow(part)) showIncr(p, part);
@@ -273,8 +279,8 @@ function showIncr(p, part){
   const num = i.done + 1;
   o.className = 'overlay';
   o.innerHTML = `<div class="box">${mascot('', true)}<h2>Nächste Reihe zunehmen</h2>
-    <p>Reihe ${part.rows+1}${i.total?` · Zunahme ${num} von ${i.total}`:` · Zunahme Nr. ${num}`}</p>
-    <button class="btn" data-act="incr-done">Gemacht</button>
+    <p>Reihe ${part.rows+1}${i.total?` · Zunahme ${num} von ${i.total}`:` · Zunahme Nr. ${num}`}<br><span style="font-size:16px;opacity:.7">Wenn die Reihe fertig ist, tippe auf Gemacht. Das zählt wie ein Plus.</span></p>
+    <button class="btn" data-act="incr-done">Gemacht, +1</button>
     <div style="margin-top:16px"><button class="link" data-act="incr-skip">später</button></div></div>`;
   o.hidden = false;
   o.dataset.pid = p.id; o.dataset.part = part.id;
@@ -305,8 +311,9 @@ document.addEventListener('click', async e => {
     case 'minus': if (part) addRow(p, part, -1); return;
     case 'incr-done': {
       const o = $('#overlay'); const pp = find(o.dataset.pid); const x = findPart(pp, o.dataset.part);
-      if (x) { x.incr.done++; x.incr.ack = x.rows; save(); refreshCounter(pp, x); }
-      return closeOverlay();
+      closeOverlay();
+      if (x) addRow(pp, x, 1);
+      return;
     }
     case 'incr-skip': return closeOverlay();
     case 'toggle-incr': if (part) { part.incr.on = !part.incr.on; delete part.incr.ack; save(); refreshCounter(p, part); } return;
