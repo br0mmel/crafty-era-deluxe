@@ -217,18 +217,15 @@ function releaseWake(){ try { wake && wake.release(); } catch(e){} wake = null; 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible' && document.body.classList.contains('in-counter')) requestWake(); });
 
 function counterBody(p, part){
+  const i = part.incr;
+  const sw = `<button class="switch ${i.on?'on':''}" data-act="toggle-incr" role="switch" aria-checked="${i.on}" aria-label="Zunahme-Erinnerung"><i></i></button>`;
+  if (!i.on) return `<div class="incr-box off"><div class="big">–</div><div class="txt">Erinnerung aus<small>Zum Einschalten antippen</small></div>${sw}</div>`;
   const n = nextIncr(part);
-  let box = '';
-  if (part.incr.on) {
-    if (n === null) box = `<div class="incr-box"><div class="big">✓</div><div class="txt">Alle Zunahmen geschafft<small>${part.incr.done} von ${part.incr.total}</small></div></div>`;
-    else {
-      const left = n - part.rows;
-      const total = part.incr.total ? ` · ${part.incr.done}/${part.incr.total} gemacht` : (part.incr.done ? ` · ${part.incr.done} gemacht` : '');
-      box = `<div class="incr-box ${left<=2?'soon':''}"><div class="big">${left===0?'!':left}</div>
-        <div class="txt">${left===0?'Jetzt zunehmen':left===1?'Reihe bis zur Zunahme':'Reihen bis zur Zunahme'}<small>Reihe ${n}${total}</small></div></div>`;
-    }
-  }
-  return box;
+  if (n === null) return `<div class="incr-box"><div class="big">✓</div><div class="txt">Alle Zunahmen geschafft<small>${i.done} von ${i.total}</small></div>${sw}</div>`;
+  const left = n - part.rows;
+  const total = i.total ? ` · ${i.done}/${i.total} gemacht` : (i.done ? ` · ${i.done} gemacht` : '');
+  return `<div class="incr-box ${left<=2?'soon':''}"><div class="big">${left===0?'!':left}</div>
+    <div class="txt">${left===0?'Jetzt zunehmen':left===1?'Reihe bis zur Zunahme':'Reihen bis zur Zunahme'}<small>Reihe ${n}${total}</small></div>${sw}</div>`;
 }
 function viewCounter(p, part){
   document.body.classList.add('in-counter');
@@ -308,6 +305,7 @@ document.addEventListener('click', async e => {
       return closeOverlay();
     }
     case 'incr-skip': return closeOverlay();
+    case 'toggle-incr': if (part) { part.incr.on = !part.incr.on; delete part.incr.ack; save(); refreshCounter(p, part); } return;
     case 'del-project': return dialog(`<h2>Projekt löschen?</h2><p>„${esc(p.name)}“ mit allen Teilen wird entfernt.</p>
       <div class="stack"><button class="btn danger block" data-act="del-project-yes">Ja, löschen</button><button class="btn ghost block" data-act="close">Abbrechen</button></div>`);
     case 'del-project-yes': db.projects = db.projects.filter(x=>x.id!==p.id); save(); return go('home');

@@ -1,4 +1,4 @@
-const CACHE = 'crafty-era-deluxe-v2';
+const CACHE = 'crafty-era-deluxe-v3';
 const FILES = ['./','index.html','style.css','fonts.css','app.js','manifest.webmanifest',
   'fonts/Fraunces-normal.woff2','fonts/Fraunces-italic.woff2','fonts/DMSans-normal.woff2','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
